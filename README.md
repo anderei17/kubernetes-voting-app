@@ -340,9 +340,9 @@ These troubleshooting experiences provided practical knowledge of Kubernetes ope
 **Andre Maulana**
 
 LinkedIn:
-https://linkedin.com/in/YOUR_USERNAME
+https://linkedin.com/in/andre-maulana-87311b154
 
 GitHub:
-https://github.com/YOUR_USERNAME
+https://github.com/anderei17
 
 ---
