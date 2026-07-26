@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ndre4-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: vote.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ndre4-votes-svc
+            port:
+              number: 8080
+
+  - host: result.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ndre4-result-svc
+            port:
+              number: 80

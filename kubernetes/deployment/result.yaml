@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ndre4-result
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ndre4-result
+  template:
+    metadata:
+      labels:
+        app: ndre4-result
+    spec:
+      containers:
+      - name: result
+        image: result:1.0
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+        env:
+        - name: POSTGRES_HOST
+          valueFrom:
+            secretKeyRef:
+              name: ndre4-database-secret
+              key: POSTGRES_HOST
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: ndre4-database-secret
+              key: POSTGRES_DB
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: ndre4-database-secret
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: ndre4-database-secret
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_PORT
+          valueFrom:
+            secretKeyRef:
+              name: ndre4-database-secret
+              key: POSTGRES_PORT
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ndre4-result-svc
+spec:
+  selector:
+    app: ndre4-result
+  ports:
+  - port: 80
+    targetPort: 80
+  type: ClusterIP

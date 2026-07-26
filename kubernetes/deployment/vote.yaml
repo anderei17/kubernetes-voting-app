@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ndre4-votes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ndre4-votes
+  template:
+    metadata:
+      labels:
+        app: ndre4-votes
+    spec:
+      containers:
+      - name: vote
+        image: vote:1.0
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: OPTION_A
+          value: "SRE"
+        - name: OPTION_B
+          value: "Cloud Engineer"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ndre4-votes-svc
+spec:
+  selector:
+    app: ndre4-votes
+  ports:
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP

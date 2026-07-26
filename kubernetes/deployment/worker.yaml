@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ndre4-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ndre4-worker
+  template:
+    metadata:
+      labels:
+        app: ndre4-worker
+    spec:
+      containers:
+      - name: worker
+        image: worker:1.0
+        imagePullPolicy: Never
+        env:
+        - name: BROKER
+          value: "kafka:9092"
+
+        - name: POSTGRES_HOST
+          valueFrom:
+           secretKeyRef:
+            name: ndre4-database-secret
+            key: POSTGRES_HOST
+
+        - name: POSTGRES_DB
+          valueFrom:
+           secretKeyRef:
+            name: ndre4-database-secret
+            key: POSTGRES_DB
+
+        - name: POSTGRES_USER
+          valueFrom:
+           secretKeyRef:
+            name: ndre4-database-secret
+            key: POSTGRES_USER
+
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+           secretKeyRef:
+            name: ndre4-database-secret
+            key: POSTGRES_PASSWORD
+
+        - name: POSTGRES_PORT
+          valueFrom:
+           secretKeyRef:
+            name: ndre4-database-secret
+            key: POSTGRES_PORT
