@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: ndre4-ingress
+  name: voting-ingress
 spec:
   ingressClassName: nginx
   rules:
@@ -12,7 +12,7 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: ndre4-votes-svc
+            name: vote-service
             port:
               number: 8080
 
@@ -23,6 +23,6 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: ndre4-result-svc
+            name: result-service
             port:
               number: 80

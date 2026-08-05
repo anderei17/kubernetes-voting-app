@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ndre4-worker
+  name: worker
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: ndre4-worker
+      app: worker
   template:
     metadata:
       labels:
-        app: ndre4-worker
+        app: worker
     spec:
       containers:
       - name: worker
@@ -23,29 +23,29 @@ spec:
         - name: POSTGRES_HOST
           valueFrom:
            secretKeyRef:
-            name: ndre4-database-secret
+            name: database-secret
             key: POSTGRES_HOST
 
         - name: POSTGRES_DB
           valueFrom:
            secretKeyRef:
-            name: ndre4-database-secret
+            name: database-secret
             key: POSTGRES_DB
 
         - name: POSTGRES_USER
           valueFrom:
            secretKeyRef:
-            name: ndre4-database-secret
+            name: database-secret
             key: POSTGRES_USER
 
         - name: POSTGRES_PASSWORD
           valueFrom:
            secretKeyRef:
-            name: ndre4-database-secret
+            name: database-secret
             key: POSTGRES_PASSWORD
 
         - name: POSTGRES_PORT
           valueFrom:
            secretKeyRef:
-            name: ndre4-database-secret
+            name: database-secret
             key: POSTGRES_PORT

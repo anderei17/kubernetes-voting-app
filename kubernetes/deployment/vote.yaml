@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ndre4-votes
+  name: vote
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: ndre4-votes
+      app: vote
   template:
     metadata:
       labels:
-        app: ndre4-votes
+        app: vote
     spec:
       containers:
       - name: vote
@@ -28,10 +28,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: ndre4-votes-svc
+  name: vote-service
 spec:
   selector:
-    app: ndre4-votes
+    app: vote
   ports:
   - port: 8080
     targetPort: 8080

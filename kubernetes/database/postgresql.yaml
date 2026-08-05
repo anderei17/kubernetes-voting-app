@@ -58,7 +58,7 @@ spec:
           protocol: TCP
         envFrom:
           - secretRef:
-              name: ndre4-database-secret
+              name: database-secret
         livenessProbe:
           exec:
             command:
