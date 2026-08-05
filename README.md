@@ -1,49 +1,35 @@
-# 🗳️ Kubernetes Voting Application | Spring Boot + Go + PostgreSQL + Kafka
+# 🗳️ Kubernetes Voting Application
 
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.35-blue?logo=kubernetes)
 ![Docker](https://img.shields.io/badge/Docker-29-blue?logo=docker)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?logo=springboot)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-green?logo=springboot)
 ![Go](https://img.shields.io/badge/Go-1.24-blue?logo=go)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue?logo=postgresql)
 ![Kafka](https://img.shields.io/badge/Apache-Kafka-black?logo=apachekafka)
 ![NGINX](https://img.shields.io/badge/NGINX-Ingress-green?logo=nginx)
 ![License](https://img.shields.io/badge/License-MIT-success)
 
-A cloud-native microservices voting application deployed on **Kubernetes (Minikube)** using **Docker**, **Spring Boot**, **Go**, **Apache Kafka**, and **PostgreSQL**.
+A cloud-native microservices voting application deployed on **Kubernetes (Minikube)** using **Spring Boot**, **Go**, **Apache Kafka**, **PostgreSQL**, and **NGINX Ingress**.
 
-This project demonstrates how to build, deploy, configure, and troubleshoot a complete Kubernetes-based microservices application using Deployments, Services, Ingress, Secrets, Persistent Volumes, and Docker images.
+This project demonstrates how to deploy, configure, troubleshoot, and manage a production-style Kubernetes application using Deployments, Services, Ingress, Secrets, and Persistent Volume Claims (PVC).
 
 ---
 
 # ✨ Features
 
 - Microservices Architecture
-- Spring Boot Voting Application
+- Spring Boot Vote Application
 - Go Worker Service
+- Node.js Result Service
 - Apache Kafka Message Broker
 - PostgreSQL Database
 - Kubernetes Deployments
 - ClusterIP Services
-- NGINX Ingress Controller
 - Kubernetes Secrets
 - Persistent Volume Claims (PVC)
-- Docker Image Deployment
-- Kubernetes Troubleshooting
-
----
-
-# 🛠 Tech Stack
-
-- Kubernetes
-- Docker
-- Minikube
-- Spring Boot
-- Go
-- PostgreSQL
-- Apache Kafka
 - NGINX Ingress Controller
-- YAML
-- Linux (Ubuntu)
+- Docker Containerization
+- Kubernetes Troubleshooting
 
 ---
 
@@ -53,31 +39,46 @@ This project demonstrates how to build, deploy, configure, and troubleshoot a co
 
 ---
 
-# 🔄 Application Workflow
+# 🏗️ System Architecture
 
-```text
-                    User
+```
+                User
+                  │
+                  ▼
+        NGINX Ingress Controller
+                  │
+      ┌───────────┴───────────┐
+      ▼                       ▼
+ Vote Service            Result Service
+      │                       ▲
+      ▼                       │
+     Kafka ───────► Worker ───┘
                       │
                       ▼
-         NGINX Ingress Controller
-                      │
-        ┌─────────────┴─────────────┐
-        ▼                           ▼
-  Vote Service                 Result Service
-(Spring Boot)                        ▲
-        │                            │
-        ▼                            │
-      Kafka ─────────► Worker (Go) ──┘
-                           │
-                           ▼
-                      PostgreSQL
+                 PostgreSQL
 ```
+
+---
+
+# 🚀 Technologies
+
+- Kubernetes
+- Docker
+- Minikube
+- Spring Boot
+- Go
+- Node.js
+- PostgreSQL
+- Apache Kafka
+- NGINX Ingress Controller
+- YAML
+- Linux (Ubuntu)
 
 ---
 
 # 📂 Project Structure
 
-```text
+```
 kubernetes-voting-app
 │
 ├── docs
@@ -122,48 +123,49 @@ kubernetes-voting-app
 ## Vote Service
 
 - Spring Boot web application
-- Accepts user votes
-- Publishes messages to Kafka
+- Receives user votes
+- Publishes vote events to Apache Kafka
 
 ---
 
 ## Kafka
 
-- Message Broker
-- Buffers vote events
-- Sends messages to Worker Service
+- Message broker
+- Stores vote events
+- Sends events to Worker Service
 
 ---
 
-## Worker Service
+## Worker
 
 - Written in Go
 - Consumes Kafka messages
-- Stores votes into PostgreSQL
+- Stores voting results into PostgreSQL
 
 ---
 
 ## PostgreSQL
 
-- Stores vote results
-- Uses PersistentVolumeClaim (PVC)
-- Data persists after Pod recreation
+- Persistent relational database
+- Uses Persistent Volume Claim (PVC)
+- Data survives Pod recreation
 
 ---
 
 ## Result Service
 
-- Reads voting data
-- Displays live voting statistics
+- Node.js web application
+- Reads voting data from PostgreSQL
+- Displays real-time voting statistics
 
 ---
 
 ## Ingress
 
-Routes external HTTP traffic.
+Routes external HTTP requests.
 
-| Host | Destination |
-|------|-------------|
+| Host | Service |
+|------|---------|
 | vote.local | Vote Service |
 | result.local | Result Service |
 
@@ -175,21 +177,22 @@ This project uses:
 
 - Deployment
 - ClusterIP Service
-- Ingress
 - Secret
 - PersistentVolumeClaim (PVC)
+- Ingress
 
 ---
 
 # 📋 Prerequisites
 
-Install the following tools:
+Install:
 
 - Docker
 - Minikube
 - kubectl
 - Git
-- Ubuntu Linux (recommended)
+
+Ubuntu Linux is recommended.
 
 ---
 
@@ -201,7 +204,7 @@ Install the following tools:
 minikube start --driver=docker
 ```
 
-Enable Ingress
+Enable Ingress.
 
 ```bash
 minikube addons enable ingress
@@ -209,31 +212,27 @@ minikube addons enable ingress
 
 ---
 
-## 2. Build Docker Images
+## 2. Build Images
 
 ```bash
 docker build -t vote:1.0 ./vote
-
 docker build -t worker:1.0 ./worker
-
 docker build -t result:1.0 ./result
 ```
 
 ---
 
-## 3. Load Images
+## 3. Load Images into Minikube
 
 ```bash
 minikube image load vote:1.0
-
 minikube image load worker:1.0
-
 minikube image load result:1.0
 ```
 
 ---
 
-## 4. Create Kubernetes Secret
+## 4. Create Database Secret
 
 ```bash
 kubectl create secret generic database-secret \
@@ -263,48 +262,29 @@ kubectl get ingress
 kubectl get pods
 ```
 
-Expected output
+Expected Deployments:
 
-```text
-NAME         READY
-vote         1/1
-worker       1/1
-result       1/1
-postgresql   1/1
-kafka        1/1
+```
+vote
+worker
+result
+postgresql
+kafka
 ```
 
 ---
 
-# 🌐 Access the Application
+# 🌐 Access Application
 
-Update your hosts file.
+Add the Minikube IP to your hosts file.
 
-Linux
+Example:
 
-```bash
-sudo nano /etc/hosts
+```
+192.168.49.2 vote.local result.local
 ```
 
-Windows
-
-```text
-C:\Windows\System32\drivers\etc\hosts
-```
-
-Add
-
-```text
-<MINIKUBE_IP> vote.local result.local
-```
-
-Find your Minikube IP.
-
-```bash
-minikube ip
-```
-
-Open your browser.
+Open:
 
 ```
 http://vote.local
@@ -314,7 +294,7 @@ http://vote.local
 http://result.local
 ```
 
-Or use curl.
+Or test with curl.
 
 ```bash
 curl -H "Host: vote.local" http://$(minikube ip)
@@ -334,31 +314,31 @@ curl -H "Host: result.local" http://$(minikube ip)
 
 ## Kubernetes Resources
 
-![Resources](screenshots/03-kubernetes-resources.png)
+![Kubernetes Resources](screenshots/03-kubernetes-resources.png)
 
 ---
 
 ## Vote Application
 
-![Vote](screenshots/04-vote-application.png)
+![Vote Application](screenshots/04-vote-application.png)
 
 ---
 
 ## Result Application
 
-![Result](screenshots/05-result-application.png)
+![Result Application](screenshots/05-result-application.png)
 
 ---
 
 ## Ingress Test
 
-![Ingress](screenshots/06-ingress-test.png)
+![Ingress Test](screenshots/06-ingress-test.png)
 
 ---
 
 ## Minikube Status
 
-![Minikube](screenshots/07-minikube-status.png)
+![Minikube Status](screenshots/07-minikube-status.png)
 
 ---
 
@@ -370,9 +350,9 @@ curl -H "Host: result.local" http://$(minikube ip)
 
 # 🔐 Kubernetes Secret
 
-Sensitive database credentials are stored securely using Kubernetes Secrets.
+Sensitive database credentials are stored using Kubernetes Secrets.
 
-```text
+```
 POSTGRES_HOST
 POSTGRES_DB
 POSTGRES_USER
@@ -384,41 +364,43 @@ POSTGRES_PORT
 
 # 💾 Persistent Storage
 
-The PostgreSQL database uses a PersistentVolumeClaim (PVC) to ensure data is retained even when Pods are recreated.
+PostgreSQL stores its data using a PersistentVolumeClaim (PVC), ensuring data remains available after Pod restarts.
 
 ---
 
-# 🧩 Troubleshooting Experience
+# 🧩 Challenges Solved
 
-During development, several real-world Kubernetes deployment issues were identified and resolved, including:
+During development, the following issues were successfully diagnosed and resolved:
 
 - ErrImageNeverPull
 - CreateContainerConfigError
-- Secret configuration issues
+- Kubernetes Secret configuration
 - Kafka connectivity
 - PostgreSQL configuration
-- Image version mismatch
+- Docker image version mismatch
 - PersistentVolumeClaim provisioning
-- Pod debugging
-- Service discovery
+- Kubernetes Deployment debugging
+- Pod troubleshooting
+- Service communication
 - NGINX Ingress configuration
 
-These troubleshooting experiences provided valuable hands-on knowledge of Kubernetes operations and cloud-native deployments.
+These troubleshooting experiences provided practical knowledge of deploying and maintaining containerized applications on Kubernetes.
 
 ---
 
 # 🎯 Skills Demonstrated
 
-- Docker
 - Kubernetes
+- Docker
 - Minikube
 - Spring Boot
 - Go
+- Node.js
 - PostgreSQL
 - Apache Kafka
-- NGINX Ingress
 - Kubernetes Secrets
 - PersistentVolumeClaims
+- NGINX Ingress
 - YAML
 - Linux
 - Containerization
@@ -439,12 +421,6 @@ kubectl delete secret database-secret
 
 ---
 
-# 📄 License
-
-This project is licensed under the MIT License.
-
----
-
 # 👨‍💻 Author
 
 **Andre Maulana**
@@ -459,4 +435,4 @@ https://www.linkedin.com/in/andre-maulana-87311b154
 
 ---
 
-⭐ If you found this project useful, consider giving it a Star on GitHub.
+⭐ If you found this project useful, consider giving it a **Star** on GitHub.
